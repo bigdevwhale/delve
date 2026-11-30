@@ -255,6 +255,17 @@ private fun MeetSheet(c: AppContainer, e: Ev.Meet, ru: Boolean) {
         Pic(Art.beast(f.beast.id), Modifier.size(180.dp))
         Text(f.beast.name(ru), style = T.Title, textAlign = TextAlign.Center)
         Text(f.beast.about(ru), style = T.Body.copy(color = C.ink2), textAlign = TextAlign.Center)
+        // whether this kind already walks with the hero, so a treat isn't spent by mistake
+        val tamed = s.lore[f.beast.id]?.tamed == true
+        if (!f.boss && f.beast.pet != null) {
+            Gap(6.dp)
+            Text(when {
+                s.companion == f.beast.id -> w(ru, "✓ Этот вид уже приручен · идёт с тобой спутником", "✓ This kind is tamed · one walks with you")
+                tamed -> w(ru, "✓ Этот вид уже приручен · ждёт в лагере", "✓ This kind is tamed · one waits at camp")
+                else -> w(ru, "Этот вид ещё не приручен", "This kind isn't tamed yet")
+            }, style = T.Small.copy(color = if (tamed) C.green else C.ink2), textAlign = TextAlign.Center,
+                modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(if (tamed) C.green.copy(alpha = .12f) else C.floor).padding(horizontal = 10.dp, vertical = 4.dp))
+        }
         Gap(8.dp)
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Stat(w(ru, "Сила", "Tier"), "${f.tier}"); Stat(w(ru, "Здоровье", "Health"), "${f.hp}"); Stat(w(ru, "Защита", "Armour"), "${f.def}"); Stat(w(ru, "Урон", "Damage"), "~${f.dmg}")
@@ -277,8 +288,10 @@ private fun MeetSheet(c: AppContainer, e: Ev.Meet, ru: Boolean) {
         if (!f.boss && f.beast.pet != null) {
             Gap(8.dp)
             val treats = c.game.count(s, "treat")
+            val chance = c.game.tameChance(s, f)
             Btn(w(ru, "Угостить лакомством", "Offer a treat"), Modifier.fillMaxWidth(), BtnKind.LINE, enabled = treats > 0,
-                sub = w(ru, "может пойти с тобой · лакомств: $treats", "it may follow you · treats: $treats")) { c.tame(e.node, f) }
+                sub = if (tamed) w(ru, "уже твой: только опыт и заказы · ~$chance% · лакомств: $treats", "already yours: only xp and orders · ~$chance% · treats: $treats")
+                else w(ru, "пойдёт с тобой с шансом ~$chance% · лакомств: $treats", "follows you with ~$chance% chance · treats: $treats")) { c.tame(e.node, f) }
         }
     }
 }

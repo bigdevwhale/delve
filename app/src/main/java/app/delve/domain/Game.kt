@@ -469,14 +469,15 @@ class Game {
         return true
     }
 
+    /** Per cent chance that a treat wins the creature over. */
+    fun tameChance(s: GameState, f: Foe) = (45 + stats(s).luck * 4 + 10 * s.level("menagerie") - 6 * (f.tier - 1)).coerceIn(15, 90)
+
     /** Offer a treat: maybe it follows you home. Bosses can't be tamed. */
     fun tame(s: GameState, node: Int, f: Foe, out: MutableList<Ev>) {
         val run = s.run ?: return
         if (f.boss || f.beast.pet == null || !use(s, "treat")) return
-        val st = stats(s)
         val r = rnd(run, node * 5 + 3)
-        val chance = 45 + st.luck * 4 + 10 * s.level("menagerie") - 6 * (f.tier - 1)
-        val ok = r.nextInt(100) < chance.coerceIn(15, 90)
+        val ok = r.nextInt(100) < tameChance(s, f)
         if (ok) {
             run.resolved += node
             lore(s, f.beast.id).tamed = true
