@@ -380,6 +380,8 @@ fun BagSheet(c: AppContainer, onClose: () -> Unit) {
     val run = s.run ?: return
     val ru = ru()
     remember(v) { 0 }
+    // the numbers' help opens beside the bag, not inside it: a sheet can't sit in another's scroll
+    var help by remember { mutableStateOf<Int?>(null) }
     Sheet(onClose) {
         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))) {
             Pic("banner_bag", Modifier.fillMaxWidth())
@@ -412,6 +414,7 @@ fun BagSheet(c: AppContainer, onClose: () -> Unit) {
             }
         }
         Text(w(ru, "Если факел погаснет или силы кончатся, половина останется внизу.", "If the torch dies or you faint, half stays below."), style = T.Small, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
+        HeroNow(c, ru) { help = it }
         Orders(c, ru)
         if (run.notes.isNotEmpty()) {
             Heading(w(ru, "что было в пути", "what happened on the way"), w(ru, "Журнал вылазки", "Expedition log"))
@@ -457,6 +460,38 @@ fun BagSheet(c: AppContainer, onClose: () -> Unit) {
                 Btn(w(ru, "Выбраться", "Climb out"), Modifier.fillMaxWidth(), BtnKind.WAX) { ask = false; onClose(); c.leave() }
                 Gap(8.dp)
                 Btn(w(ru, "Остаться внизу", "Stay below"), Modifier.fillMaxWidth(), BtnKind.LINE) { ask = false }
+            }
+        }
+    }
+    help?.let { i -> StatHelpSheet(i, ru) { help = null } }
+}
+
+/** The hero's numbers right now, with what this expedition's blessings add, and the blessings themselves. */
+@Composable
+private fun HeroNow(c: AppContainer, ru: Boolean, onHelp: (Int) -> Unit) {
+    val s = c.state ?: return
+    val run = s.run ?: return
+    val st = c.game.stats(s, run)
+    val base = c.game.stats(s, null)
+    Heading(w(ru, "с благословениями вылазки", "with this expedition's blessings"), w(ru, "Герой сейчас", "Your hero now"))
+    StatGrid(st, ru, base, onHelp)
+    if (run.blessings.isEmpty()) {
+        Text(w(ru, "Благословений пока нет. Ищи алтари: у свечей можно выбрать одно, и оно будет с тобой до конца вылазки.",
+            "No blessings yet. Look for altars: by the candles you choose one, and it stays with you until the expedition ends."),
+            style = T.Note, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+    } else {
+        Text(w(ru, "БЛАГОСЛОВЕНИЯ · ${run.blessings.size}", "BLESSINGS · ${run.blessings.size}"), style = T.Eyebrow)
+        Gap(6.dp)
+        // the same blessing taken twice is one line, ×2, with its numbers added up
+        for ((i, n) in run.blessings.groupingBy { it }.eachCount()) {
+            val (name, mods) = BLESSINGS[i]
+            Row(Modifier.fillMaxWidth().padding(bottom = 6.dp).paper(C.floor).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Pic(statIcon(mods.parts(ru).firstOrNull()?.first ?: 0), Modifier.size(40.dp))
+                HGap(10.dp)
+                Column(Modifier.weight(1f)) {
+                    Text(name(ru) + if (n > 1) " ×$n" else "", style = T.Strong)
+                    ModIcons(mods.times(n.toDouble()), ru, color = C.green)
+                }
             }
         }
     }

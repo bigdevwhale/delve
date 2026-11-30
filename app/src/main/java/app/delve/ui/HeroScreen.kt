@@ -67,21 +67,7 @@ fun HeroScreen(c: AppContainer) {
                 }
             }
             // the numbers: tap one to learn what it does
-            val tiles = listOf(
-                Triple(0, "${st.maxHp}", w(ru, "здоровье", "health")),
-                Triple(1, "+${st.atk}", w(ru, "меткость", "to hit")),
-                Triple(2, "${st.dmg + 1}–${st.dmg + 4}", w(ru, "урон", "damage")),
-                Triple(3, "${st.def}", w(ru, "защита", "armour")),
-                Triple(4, "${st.light} " + w(ru, "м", "m"), w(ru, "свет", "light")),
-                Triple(5, "−${st.chase}%", w(ru, "погоня", "chase")),
-                Triple(6, "${st.luck}", w(ru, "удача", "luck")),
-                Triple(7, "+${st.loot}%", w(ru, "добыча", "loot")),
-            )
-            for (row in tiles.chunked(4)) {
-                Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for ((i, v, l) in row) StatTile(i, v, l, Modifier.weight(1f)) { help = i }
-                }
-            }
+            StatGrid(st, ru) { help = it }
             Text(w(ru, "Нажми на число, чтобы узнать, на что оно влияет.", "Tap a number to see what it does."), style = T.Small, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
 
             Gap(14.dp)
@@ -143,17 +129,7 @@ fun HeroScreen(c: AppContainer) {
             Gap(30.dp)
         }
         pick?.let { uid -> s.gear.firstOrNull { it.uid == uid }?.let { ItemSheet(c, it, ru) { pick = null } } ?: run { pick = null } }
-        help?.let { i ->
-            val (name, text) = app.delve.domain.STAT_HELP[i]
-            Sheet({ help = null }) {
-                Pic(statIcon(i), Modifier.size(90.dp))
-                Text(name(ru), style = T.Title)
-                Gap(6.dp)
-                Text(text(ru), style = T.Body, textAlign = TextAlign.Center)
-                Gap()
-                Btn(w(ru, "Понятно", "Got it"), Modifier.fillMaxWidth()) { help = null }
-            }
-        }
+        help?.let { i -> StatHelpSheet(i, ru) { help = null } }
         if (look) LookSheet(c, ru) { look = false }
         PageHint(c, "hero")
     }

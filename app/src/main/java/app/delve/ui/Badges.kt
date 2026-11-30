@@ -7,7 +7,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -27,6 +30,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.delve.domain.Mods
 import app.delve.domain.Skill
+import app.delve.domain.Stats
 import app.delve.ui.theme.C
 import app.delve.ui.theme.T
 
@@ -35,7 +39,7 @@ fun statIcon(i: Int) = "stat_$i"
 
 /** One of the hero's numbers on a small paper tile: its icon, the value, the name. */
 @Composable
-fun StatTile(icon: Int, value: String, label: String, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
+fun StatTile(icon: Int, value: String, label: String, modifier: Modifier = Modifier, extra: String? = null, onClick: (() -> Unit)? = null) {
     Column(
         modifier.paper(C.floor).let { if (onClick != null) it.clickable(onClick = onClick) else it }.padding(vertical = 8.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -43,6 +47,46 @@ fun StatTile(icon: Int, value: String, label: String, modifier: Modifier = Modif
         Pic(statIcon(icon), Modifier.size(34.dp))
         Text(value, style = T.Number.copy(fontSize = T.Heading.fontSize), maxLines = 1)
         Text(label, style = T.Small.copy(fontSize = T.Eyebrow.fontSize), maxLines = 1)
+        if (extra != null) Text(extra, style = T.Small.copy(fontSize = T.Eyebrow.fontSize, color = C.green), maxLines = 1)
+    }
+}
+
+/**
+ * The hero's eight main numbers as tiles, four to a row. With [base] (the numbers without this expedition's blessings),
+ * each tile that the expedition raised says by how much.
+ */
+@Composable
+fun StatGrid(st: Stats, ru: Boolean, base: Stats? = null, onHelp: (Int) -> Unit) {
+    fun up(now: Int, was: Int?): String? = if (was == null || now == was) null else (if (now > was) "+" else "") + "${now - was}" + w(ru, " в пути", " now")
+    val tiles = listOf(
+        Triple(0, "${st.maxHp}", w(ru, "здоровье", "health")) to up(st.maxHp, base?.maxHp),
+        Triple(1, "+${st.atk}", w(ru, "меткость", "to hit")) to up(st.atk, base?.atk),
+        Triple(2, "${st.dmg + 1}–${st.dmg + 4}", w(ru, "урон", "damage")) to up(st.dmg, base?.dmg),
+        Triple(3, "${st.def}", w(ru, "защита", "armour")) to up(st.def, base?.def),
+        Triple(4, "${st.light} " + w(ru, "м", "m"), w(ru, "свет", "light")) to up(st.light, base?.light),
+        Triple(5, "−${st.chase}%", w(ru, "погоня", "chase")) to up(st.chase, base?.chase),
+        Triple(6, "${st.luck}", w(ru, "удача", "luck")) to up(st.luck, base?.luck),
+        Triple(7, "+${st.loot}%", w(ru, "добыча", "loot")) to up(st.loot, base?.loot),
+    )
+    for (row in tiles.chunked(4)) {
+        // a raised tile is a line taller: its neighbours stretch to match
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for ((t, extra) in row) StatTile(t.first, t.second, t.third, Modifier.weight(1f).fillMaxHeight(), extra) { onHelp(t.first) }
+        }
+    }
+}
+
+/** What one of the hero's numbers does. */
+@Composable
+fun StatHelpSheet(i: Int, ru: Boolean, onClose: () -> Unit) {
+    val (name, text) = app.delve.domain.STAT_HELP[i]
+    Sheet(onClose) {
+        Pic(statIcon(i), Modifier.size(90.dp))
+        Text(name(ru), style = T.Title)
+        Gap(6.dp)
+        Text(text(ru), style = T.Body, textAlign = TextAlign.Center)
+        Gap()
+        Btn(w(ru, "Понятно", "Got it"), Modifier.fillMaxWidth()) { onClose() }
     }
 }
 
