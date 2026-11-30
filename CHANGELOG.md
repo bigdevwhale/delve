@@ -6,6 +6,16 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.2.0] - 2026-11-30
+
+- The bag shows «Your hero now»: health, to hit, damage, armour, light, chase, luck and loot with this expedition's blessings, what each blessing added, and the blessings themselves. A tap on the torch and health bar opens it too. (#1)
+- Meeting a creature tells whether its kind is already tamed (and whether it walks with you), and the treat button shows the chance to win it over. (#3)
+
+<!-- tg
+В сумке появился раздел «Герой сейчас»: здоровье, защита, удача и остальные показатели с учётом благословений, и список собранных благословений. Сумку теперь открывает и тап по полоске факела и здоровья.
+При встрече с существом видно, приручен ли уже этот вид, а на кнопке лакомства – шанс приручить.
+-->
+
 ## [1.1.0] - 2026-11-26
 
 - Creatures adapt to the hero: a quarter of their numbers come from the floor, three quarters from the hero's own, so gear helps but fights stay tense; deeper floors push harder.
