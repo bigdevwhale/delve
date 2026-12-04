@@ -341,12 +341,23 @@ private fun ShopSheet(c: AppContainer, e: Ev.Shop, ru: Boolean) {
     val s = c.state ?: return
     val run = s.run ?: return
     val sell = remember(v) { c.game.stats(s).sell }
+    // the last purchase (#8): what, for how much, and a counter so the same buy twice flashes again
+    var bought by remember { mutableStateOf(Triple("", 0, 0)) }
+    val flash = remember { androidx.compose.animation.core.Animatable(0f) }
+    androidx.compose.runtime.LaunchedEffect(bought.third) {
+        if (bought.third > 0) { flash.snapTo(1f); flash.animateTo(0f, androidx.compose.animation.core.tween(2400)) }
+    }
+    fun paid(key: String, p: Int, ok: Boolean) { if (ok) bought = Triple(key, p, bought.third + 1) }
     Sheet({ c.dismiss() }) {
         Pic(Art.beast("goblin"), Modifier.size(120.dp))
         Text(RoomKind.MERCHANT.title(ru), style = T.Title)
         Text(w(ru, "Гоблин раскладывает товар на тряпице. «Всё честно добыто. Почти».", "A goblin spreads his wares on a rag. \"All honestly got. Nearly.\""), style = T.Body, textAlign = TextAlign.Center)
         Gap(6.dp)
-        Text(w(ru, "У тебя: ${coins(run.coins + s.coins, true)}", "You have: ${coins(run.coins + s.coins, false)}"), style = T.Strong.copy(color = C.gold))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(w(ru, "У тебя: ${coins(run.coins + s.coins, true)}", "You have: ${coins(run.coins + s.coins, false)}"), style = T.Strong.copy(color = C.gold),
+                modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(C.gold.copy(alpha = .35f * flash.value)).padding(horizontal = 8.dp, vertical = 2.dp))
+            if (flash.value > 0f) Text("−${bought.second}", style = T.Strong.copy(color = C.red.copy(alpha = flash.value)), modifier = Modifier.padding(start = 6.dp))
+        }
         Heading(null, w(ru, "Снаряжение", "Gear"))
         for (it in e.stock) {
             val p = c.game.price(it) * 100 / (100 + sell)
@@ -356,8 +367,9 @@ private fun ShopSheet(c: AppContainer, e: Ev.Shop, ru: Boolean) {
                 Column(Modifier.weight(1f)) {
                     Text(it.name(ru), style = T.Strong.copy(color = rarityColor(it.rarity)))
                     Text(it.mods.lines(ru).joinToString(", "), style = T.Small)
+                    if (bought.first == "i${it.uid}") Text(w(ru, "Куплено – в сумке", "Bought: it's in the bag"), style = T.Small.copy(color = C.green))
                 }
-                Btn("$p", kind = BtnKind.GOLD, enabled = run.coins + s.coins >= p) { c.buy(it) }
+                Btn("$p", kind = BtnKind.GOLD, enabled = run.coins + s.coins >= p) { paid("i${it.uid}", p, c.buy(it)) }
             }
         }
         Heading(null, w(ru, "Припасы", "Supplies"))
@@ -367,8 +379,11 @@ private fun ShopSheet(c: AppContainer, e: Ev.Shop, ru: Boolean) {
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                 Pic(Art.item(st.art), Modifier.size(40.dp))
                 HGap(8.dp)
-                Column(Modifier.weight(1f)) { Text(st.name(ru), style = T.Strong); Text(st.about(ru), style = T.Small) }
-                Btn("$p", kind = BtnKind.GOLD, enabled = run.coins + s.coins >= p) { c.buyGood(id) }
+                Column(Modifier.weight(1f)) {
+                    Text(st.name(ru), style = T.Strong); Text(st.about(ru), style = T.Small)
+                    if (bought.first == "g$id") Text(w(ru, "Куплено – теперь ${c.game.count(s, id)}", "Bought: now ${c.game.count(s, id)}"), style = T.Small.copy(color = C.green))
+                }
+                Btn("$p", kind = BtnKind.GOLD, enabled = run.coins + s.coins >= p) { paid("g$id", p, c.buyGood(id)) }
             }
         }
         if (run.bag.isNotEmpty()) {
@@ -487,13 +502,15 @@ private fun HeroNow(c: AppContainer, ru: Boolean, onHelp: (Int) -> Unit) {
     val st = c.game.stats(s, run)
     val base = c.game.stats(s, null)
     Heading(w(ru, "с благословениями вылазки", "with this expedition's blessings"), w(ru, "Герой сейчас", "Your hero now"))
-    StatGrid(st, ru, base, onHelp)
+    StatGrid(st, ru, base, onHelp = onHelp)
     if (run.blessings.isEmpty()) {
         Text(w(ru, "Благословений пока нет. Ищи алтари: у свечей можно выбрать одно, и оно будет с тобой до конца вылазки.",
             "No blessings yet. Look for altars: by the candles you choose one, and it stays with you until the expedition ends."),
             style = T.Note, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     } else {
         Text(w(ru, "БЛАГОСЛОВЕНИЯ · ${run.blessings.size}", "BLESSINGS · ${run.blessings.size}"), style = T.Eyebrow)
+        Text(w(ru, "Одинаковые благословения складываются – их прибавка уже в числах выше. Только свет не растёт дальше 90 м.",
+            "The same blessings add up: what they give is already in the numbers above. Only light stops at 90 m."), style = T.Small, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         Gap(6.dp)
         // the same blessing taken twice is one line, ×2, with its numbers added up
         for ((i, n) in run.blessings.groupingBy { it }.eachCount()) {

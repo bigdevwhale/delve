@@ -6,6 +6,21 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.3.0] - 2026-12-04
+
+- Coins in the top bar of the map, beside the torch and health. (#7)
+- Buying from the goblin shows: the purse flashes, the price floats off it, and the row says it's bought. (#8)
+- The hero's screen and «Your hero now» show the smaller numbers too: torch, traps, healing and prices, each with its help. Prices count at the goblin and at camp; the camp's «Sell for» now shows the price with the bonus. (#4)
+- Light reads in the metres it really gives, and the light tile says when 90 m, the most, is reached; the blessings list says the same blessings add up. (#6)
+- A chase made longer by heavy armour reads «+22%», not «−-22%». (#5)
+
+<!-- tg
+Монеты теперь видны наверху карты, рядом с факелом и здоровьем.
+Покупка у гоблина заметна: кошелёк вспыхивает, а под товаром пишется «Куплено».
+У героя появился второй ряд показателей – факел, ловушки, лечение и цены, с пояснениями. Свет показан в настоящих метрах, его предел – 90 м.
+Исправлено «−-22%» у погони.
+-->
+
 ## [1.2.0] - 2026-11-30
 
 - The bag shows «Your hero now»: health, to hit, damage, armour, light, chase, luck and loot with this expedition's blessings, what each blessing added, and the blessings themselves. A tap on the torch and health bar opens it too. (#1)

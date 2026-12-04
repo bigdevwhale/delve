@@ -202,7 +202,7 @@ fun DungeonScreen(c: AppContainer, onBag: () -> Unit) {
         }
 
         Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp)) {
-            Hud(run.depth, left = c.game.torchLeft(run, now), total = run.torchMin.toDouble(), hp = run.hp, maxHp = stats.maxHp, ru = ru, onClick = onBag)
+            Hud(run.depth, left = c.game.torchLeft(run, now), total = run.torchMin.toDouble(), hp = run.hp, maxHp = stats.maxHp, purse = run.coins + s.coins, ru = ru, onClick = onBag)
             Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
                 Text("${w(ru, "Этаж", "Floor")} ${run.depth} · ${floorName(run.depth, ru)}" + (if (run.stake() > 1) "  ·  ×" + fmt(run.stake()) else "") + (if (run.gloom > 0) "  ·  ☾${run.gloom}" else "") + (c.game.burnRate(run).let { r -> if (r > 1.0) "  ·  🔥×" + fmt(r) else "" }), style = T.Heading.copy(fontSize = T.Heading.fontSize),
                     modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(C.paper.copy(alpha = .86f)).border(1.dp, C.ink.copy(alpha = .5f), RoundedCornerShape(20.dp)).padding(horizontal = 14.dp, vertical = 3.dp))
@@ -270,7 +270,7 @@ private fun behind(steps: List<Float>, pos: Offset, dist: Float): Offset {
 }
 
 @Composable
-private fun Hud(depth: Int, left: Double, total: Double, hp: Int, maxHp: Int, ru: Boolean, onClick: () -> Unit) {
+private fun Hud(depth: Int, left: Double, total: Double, hp: Int, maxHp: Int, purse: Int, ru: Boolean, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(Modifier.size(54.dp).clip(CircleShape).background(C.ink).border(2.dp, C.gold, CircleShape), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Text("$depth", style = T.Number.copy(color = C.paper, fontSize = T.Number.fontSize))
@@ -291,6 +291,10 @@ private fun Hud(depth: Int, left: Double, total: Double, hp: Int, maxHp: Int, ru
                 Text("$hp/$maxHp", style = T.Strong)
                 Bar(hp.toFloat() / maxHp, C.red, height = 6.dp)
             }
+            HGap(8.dp)
+            Pic(Art.item(36), Modifier.size(24.dp))
+            HGap(2.dp)
+            Text("$purse", style = T.Strong, maxLines = 1)
         }
     }
 }

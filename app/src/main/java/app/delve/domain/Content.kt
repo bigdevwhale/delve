@@ -31,6 +31,9 @@ data class Mods(
     fun times(k: Double) = Mods((hp * k).toInt(), (atk * k).toInt(), (def * k).toInt(), (dmg * k).toInt(), (light * k).toInt(), (chase * k).toInt(),
         (torch * k).toInt(), (luck * k).toInt(), (traps * k).toInt(), (loot * k).toInt(), (heal * k).toInt(), (sell * k).toInt())
 
+    /** Light points count half in metres of light (see Game.stats). */
+    private fun metres(v: Int) = if (v > 0) (v + 1) / 2 else v / 2
+
     /** The non-zero parts as (stat icon index, short text), the icon index as in [STAT_ICON]. */
     fun parts(ru: Boolean): List<Pair<Int, String>> = buildList {
         fun s(v: Int) = if (v > 0) "+$v" else "$v"
@@ -38,7 +41,7 @@ data class Mods(
         if (atk != 0) add(1 to s(atk) + if (ru) " к меткости" else " to hit")
         if (dmg != 0) add(2 to s(dmg) + if (ru) " к урону" else " damage")
         if (def != 0) add(3 to s(def) + if (ru) " к защите" else " armour")
-        if (light != 0) add(4 to s(light) + if (ru) " м света" else " m of light")
+        if (light != 0) add(4 to s(metres(light)) + if (ru) " м света" else " m of light")
         if (chase != 0) add(5 to s(chase) + if (ru) "% короче погоня" else "% shorter chases")
         if (luck != 0) add(6 to s(luck) + if (ru) " к удаче" else " luck")
         if (loot != 0) add(7 to s(loot) + if (ru) "% добычи" else "% loot")
@@ -55,7 +58,7 @@ data class Mods(
         if (atk != 0) add(s(atk) + if (ru) " к меткости" else " to hit")
         if (dmg != 0) add(s(dmg) + if (ru) " к урону" else " damage")
         if (def != 0) add(s(def) + if (ru) " к защите" else " armour")
-        if (light != 0) add(s(light) + if (ru) " м света" else " m of light")
+        if (light != 0) add(s(metres(light)) + if (ru) " м света" else " m of light")
         if (chase != 0) add(s(chase) + if (ru) "% короче погоня" else "% shorter chases")
         if (torch != 0) add(s(torch) + if (ru) " мин факела" else " torch min")
         if (luck != 0) add(s(luck) + if (ru) " к удаче" else " luck")
@@ -492,10 +495,14 @@ val STAT_HELP = listOf(
     Tx("Меткость", "To hit") to Tx("Прибавка к броску кубика, когда бьёшь. Чтобы попасть, бросок с прибавкой должен догнать защиту существа.", "Added to your die roll when you strike. To hit, the roll plus this must reach the creature's armour."),
     Tx("Урон", "Damage") to Tx("Сколько здоровья снимает удачный удар. Против панциря лучше дробящее оружие, против мягкотелых – режущее.", "How much health a hit takes. Blunt weapons are best against shells, edged ones against soft creatures."),
     Tx("Защита", "Armour") to Tx("Чем выше, тем чаще существа промахиваются. Растёт от доспехов, щита и умений.", "The higher, the more often creatures miss. Armour, shields and skills raise it."),
-    Tx("Свет", "Light") to Tx("Как далеко видно вокруг: залы в этом круге появляются на карте раньше, чем ты в них войдёшь.", "How far you see: halls inside this circle show on the map before you enter them."),
-    Tx("Погоня", "Chase") to Tx("На столько процентов короче путь, который нужно пройти, чтобы чудовище отстало.", "How much shorter the walk you need to shake off a chaser."),
+    Tx("Свет", "Light") to Tx("Как далеко видно вокруг: залы в этом круге появляются на карте раньше, чем ты в них войдёшь. Дальше 90 м не видно – свет сверх этого не прибавляет.", "How far you see: halls inside this circle show on the map before you enter them. Nobody sees farther than 90 m: light beyond that adds nothing."),
+    Tx("Погоня", "Chase") to Tx("На столько процентов короче путь, который нужно пройти, чтобы чудовище отстало. Тяжёлые доспехи делают его длиннее – тогда число с плюсом.", "How much shorter the walk you need to shake off a chaser. Heavy armour makes it longer: then the number has a plus."),
     Tx("Удача", "Luck") to Tx("Чаще редкие вещи, удачные хитрости, приручение и обход ловушек.", "Rarer finds, better tricks, easier taming and dodging traps."),
     Tx("Добыча", "Loot") to Tx("Больше монет и находок в сундуках и с побеждённых существ.", "More coins and finds from chests and beaten creatures."),
+    Tx("Факел", "Torch") to Tx("На столько минут дольше горит факел в каждой вылазке.", "How many minutes longer the torch burns on every expedition."),
+    Tx("Ловушки", "Traps") to Tx("Шанс обойти ловушку, не потеряв здоровья.", "The chance to step round a trap without losing health."),
+    Tx("Лечение", "Healing") to Tx("На столько процентов больше лечат зелья, источники и стоянки.", "How much more potions, springs and campsites heal."),
+    Tx("Цены", "Prices") to Tx("Торговля выгоднее везде: гоблин в подземелье продаёт дешевле, а за вещи больше платят и он, и лавка в лагере. Цены на кнопках уже с этой надбавкой.", "Better deals everywhere: the goblin below sells cheaper, and both he and the camp pay more for your things. The prices on the buttons already include it."),
 )
 
 /** Skills after level 10: five more pairs per class, opening at 12, 14, 16, 18 and 20. */

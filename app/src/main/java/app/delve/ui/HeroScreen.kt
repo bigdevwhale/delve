@@ -161,7 +161,9 @@ private fun ItemSheet(c: AppContainer, it: app.delve.domain.Item, ru: Boolean, o
         if (!worn) {
             Btn(w(ru, "Надеть", "Wear"), Modifier.fillMaxWidth(), BtnKind.INK) { c.equip(it.uid); onClose() }
             Gap(8.dp)
-            Btn(w(ru, "Продать за ${it.worth}", "Sell for ${it.worth}"), Modifier.fillMaxWidth(), BtnKind.LINE) { c.sell(it.uid); onClose() }
+            // the price with the hero's bonus to prices (#4), as the camp pays it
+            val p = it.worth * (100 + c.game.stats(s, null).sell) / 100
+            Btn(w(ru, "Продать за $p", "Sell for $p"), Modifier.fillMaxWidth(), BtnKind.LINE) { c.sell(it.uid); onClose() }
         } else Text(w(ru, "Надето", "Worn"), style = T.Note)
         Gap(8.dp)
         Btn(w(ru, "Закрыть", "Close"), Modifier.fillMaxWidth(), BtnKind.LINE) { onClose() }

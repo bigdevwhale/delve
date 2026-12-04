@@ -56,15 +56,18 @@ fun StatTile(icon: Int, value: String, label: String, modifier: Modifier = Modif
  * each tile that the expedition raised says by how much.
  */
 @Composable
-fun StatGrid(st: Stats, ru: Boolean, base: Stats? = null, onHelp: (Int) -> Unit) {
+fun StatGrid(st: Stats, ru: Boolean, base: Stats? = null, more: Boolean = true, onHelp: (Int) -> Unit) {
     fun up(now: Int, was: Int?): String? = if (was == null || now == was) null else (if (now > was) "+" else "") + "${now - was}" + w(ru, " в пути", " now")
+    // light stops at 90 m (#6): say so, or more light from blessings looks lost
+    val lightCap = if (st.light >= 90) w(ru, "это предел", "the most") else null
     val tiles = listOf(
         Triple(0, "${st.maxHp}", w(ru, "здоровье", "health")) to up(st.maxHp, base?.maxHp),
         Triple(1, "+${st.atk}", w(ru, "меткость", "to hit")) to up(st.atk, base?.atk),
         Triple(2, "${st.dmg + 1}–${st.dmg + 4}", w(ru, "урон", "damage")) to up(st.dmg, base?.dmg),
         Triple(3, "${st.def}", w(ru, "защита", "armour")) to up(st.def, base?.def),
-        Triple(4, "${st.light} " + w(ru, "м", "m"), w(ru, "свет", "light")) to up(st.light, base?.light),
-        Triple(5, "−${st.chase}%", w(ru, "погоня", "chase")) to up(st.chase, base?.chase),
+        Triple(4, "${st.light} " + w(ru, "м", "m"), w(ru, "свет", "light")) to (up(st.light, base?.light) ?: lightCap),
+        // shorter chases are a minus; heavy armour makes them longer, a plus (#5)
+        Triple(5, if (st.chase > 0) "−${st.chase}%" else if (st.chase < 0) "+${-st.chase}%" else "0%", w(ru, "погоня", "chase")) to up(-st.chase, base?.chase?.let { -it }),
         Triple(6, "${st.luck}", w(ru, "удача", "luck")) to up(st.luck, base?.luck),
         Triple(7, "+${st.loot}%", w(ru, "добыча", "loot")) to up(st.loot, base?.loot),
     )
@@ -73,6 +76,32 @@ fun StatGrid(st: Stats, ru: Boolean, base: Stats? = null, onHelp: (Int) -> Unit)
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for ((t, extra) in row) StatTile(t.first, t.second, t.third, Modifier.weight(1f).fillMaxHeight(), extra) { onHelp(t.first) }
         }
+    }
+    // the smaller numbers (#4): the torch, traps, healing and prices, each with its help
+    if (more) {
+        val small = listOf(
+            Triple(8, "+${st.torch} " + w(ru, "мин", "min"), w(ru, "факел", "torch")) to up(st.torch, base?.torch),
+            Triple(9, "${st.traps}%", w(ru, "ловушки", "traps")) to up(st.traps, base?.traps),
+            Triple(10, "+${st.heal}%", w(ru, "лечение", "healing")) to up(st.heal, base?.heal),
+            Triple(11, "+${st.sell}%", w(ru, "к ценам", "prices")) to up(st.sell, base?.sell),
+        )
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for ((t, extra) in small) SmallStat(t.first, t.second, t.third, Modifier.weight(1f).fillMaxHeight(), extra) { onHelp(t.first) }
+        }
+    }
+}
+
+/** A smaller tile for the second-rank numbers: icon and value in a line, the name under them. */
+@Composable
+private fun SmallStat(icon: Int, value: String, label: String, modifier: Modifier, extra: String?, onClick: () -> Unit) {
+    Column(modifier.paper(C.floor).clickable(onClick = onClick).padding(vertical = 6.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Pic(statIcon(icon), Modifier.size(22.dp))
+            HGap(3.dp)
+            Text(value, style = T.Strong, maxLines = 1)
+        }
+        Text(label, style = T.Small.copy(fontSize = T.Eyebrow.fontSize), maxLines = 1)
+        if (extra != null) Text(extra, style = T.Small.copy(fontSize = T.Eyebrow.fontSize, color = C.green), maxLines = 1)
     }
 }
 
